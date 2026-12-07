@@ -50,5 +50,4 @@ The system predicts whether the given network activity is normal or a cyber atta
 ## 8. Conclusion
 This project uses Machine Learning to detect cyber attacks in VANET environments and helps improve vehicular network security.
 
-## Author
-Vanitha S.
+
