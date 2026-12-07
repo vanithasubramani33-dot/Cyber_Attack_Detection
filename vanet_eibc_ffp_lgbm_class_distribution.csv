@@ -1,0 +1,8 @@
+Attack_Label,Records,Percentage
+Normal,2570,51.4
+DoS,494,9.88
+Sybil,479,9.58
+Spoofing,462,9.24
+Blackhole,420,8.4
+False_Message,371,7.42
+Replay,204,4.08

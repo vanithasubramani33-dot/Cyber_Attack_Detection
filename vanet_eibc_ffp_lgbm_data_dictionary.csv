@@ -1,0 +1,36 @@
+Column_Name,Description
+Record_ID,Unique record identifier.
+Timestamp,Simulated time at which the VANET communication event occurred.
+Road_Scenario,Traffic environment used in simulation.
+Protocol,Routing protocol used for packet forwarding.
+Sender_Vehicle_ID,Identity of the vehicle or node sending the message.
+Receiver_ID,Receiving vehicle or roadside unit identifier.
+Message_Type,Type of VANET communication message.
+Speed_mps,Vehicle speed in metres per second.
+Acceleration_mps2,Vehicle acceleration in metres per second squared.
+Neighbor_Count,Number of neighbouring nodes observed around the sender.
+Transmission_Range_m,Communication range of the sender node in metres.
+Packet_Size_bytes,Packet payload size in bytes.
+Packet_Rate_pps,Number of packets transmitted per second.
+Message_Interval_ms,Time interval between consecutive messages.
+Hop_Count,Number of forwarding hops used by the packet.
+RSSI_dBm,Received signal strength indicator.
+Position_Consistency,Consistency score between claimed and observed vehicle position.
+Velocity_Consistency,Consistency score between claimed and observed mobility behaviour.
+Signature_Valid,Whether the cryptographic signature verification is valid.
+Certificate_Status,Status of identity/certificate/authentication credential.
+Key_Refresh_Type,"EIBC key refresh event type: STR, MTR, LTR, or None."
+Source_Multicast_Key_ID,Source multicast key identifier.
+Receiver_Multicast_Key_ID,Receiver multicast key identifier.
+Cryptographic_Hash,Hashed communication/authentication token.
+Authentication_Delay_ms,Delay required for identity authentication.
+Encryption_Time_ms,Time required for encryption operation.
+Decryption_Time_ms,Time required for decryption operation.
+Latency_ms,End-to-end communication latency.
+CPU_Usage_pct,CPU usage during authentication and detection.
+Dropped_Packets,Number of packets dropped in the observation window.
+Packet_Delivery_Ratio,Ratio of successfully delivered packets.
+Trust_Score,Node trust value estimated from communication behaviour.
+Anomaly_Score,Traffic anomaly score used for ML-based detection.
+Binary_Attack,"Binary target: 0 normal, 1 cyberattack."
+Attack_Label,Multiclass target label: Normal or attack type.
