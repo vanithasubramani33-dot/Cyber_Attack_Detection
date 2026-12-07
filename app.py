@@ -14,8 +14,8 @@ from sklearn.metrics import (
     classification_report,
 )
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = BASE_DIR / "Model" / "attack_model.pkl"
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "attack_model.pkl"
 
 st.set_page_config(
     page_title="VANET Cyber Attack Detection",
