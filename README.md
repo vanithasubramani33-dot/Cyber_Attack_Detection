@@ -1,6 +1,5 @@
 
 # 🛡️ VANET Cyber Attack Detection Using Machine Learning
-
 ## 1. Project Overview
 
 VANET Cyber Attack Detection is a Machine Learning-based project designed to identify cyber attacks in Vehicular Ad-hoc Networks (VANETs).
@@ -102,7 +101,9 @@ http://localhost:8501
 - Accuracy, Precision, Recall and F1 Score
 - Confusion Matrix
 - Downloadable Prediction Results
+## 🚀 Live Project Demo
 
+[Click Here to Open My Project](https://vanitha-cyber-attack.streamlit.app/)
 ## 11. Conclusion
 
 This project uses Machine Learning to detect cyber attacks in VANET environments and helps improve vehicular network security.
