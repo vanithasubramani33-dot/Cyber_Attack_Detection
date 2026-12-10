@@ -13,9 +13,11 @@ from sklearn.metrics import (
     confusion_matrix,
     classification_report,
 )
-
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "attack_model.pkl"
+
+MODEL_PATH = BASE_DIR / "Model" / "attack_model.pkl"
+
+DATASET_PATH = BASE_DIR / "Dataset" / "vanet_eibc_ffp_lgbm_attack_detection_dataset.csv"
 
 st.set_page_config(
     page_title="VANET Cyber Attack Detection",
@@ -42,123 +44,114 @@ model = bundle["model"]
 columns = bundle["columns"]
 label_encoder = bundle["label_encoder"]
 
-uploaded = st.file_uploader(
-    "Upload CSV Dataset",
-    type="csv"
+if not DATASET_PATH.exists():
+    st.error("Dataset file not found!")
+    st.stop()
+
+df = pd.read_csv(DATASET_PATH)
+
+st.success("Dataset loaded successfully!")
+st.subheader("Uploaded Dataset")
+st.dataframe(df.head())
+
+
+# Prepare data for prediction
+X_data = df.drop(
+    columns=["Attack_Label"],
+    errors="ignore"
 )
 
-if uploaded is not None:
+X = pd.get_dummies(X_data, drop_first=True)
+X = X.reindex(columns=columns, fill_value=0)
 
-    df = pd.read_csv(uploaded)
+# Prediction
+preds = model.predict(X)
 
-    st.subheader("Uploaded Dataset")
-    st.dataframe(df.head())
+if label_encoder is not None:
+    preds = label_encoder.inverse_transform(preds)
 
-    # Remove actual target column before prediction
-    X_data = df.drop(
-        columns=["Attack_Label"],
-        errors="ignore"
+df["Prediction"] = preds
+
+st.subheader("Prediction Results")
+st.dataframe(df, use_container_width=True)
+
+# Attack Distribution
+st.subheader("Attack Distribution")
+st.bar_chart(df["Prediction"].value_counts())
+
+# Model Evaluation
+if "Attack_Label" in df.columns:
+
+    st.subheader("Model Performance Dashboard")
+
+    valid = df["Attack_Label"].notna()
+
+    y_true = df.loc[valid, "Attack_Label"]
+    y_pred = df.loc[valid, "Prediction"]
+
+    accuracy = accuracy_score(y_true, y_pred)
+    precision = precision_score(
+        y_true, y_pred,
+        average="weighted",
+        zero_division=0
+    )
+    recall = recall_score(
+        y_true, y_pred,
+        average="weighted",
+        zero_division=0
+    )
+    f1 = f1_score(
+        y_true, y_pred,
+        average="weighted",
+        zero_division=0
     )
 
-    X = pd.get_dummies(X_data, drop_first=True)
-    X = X.reindex(columns=columns, fill_value=0)
+    col1, col2, col3, col4 = st.columns(4)
 
-    # Prediction
-    preds = model.predict(X)
+    col1.metric("Accuracy", f"{accuracy * 100:.2f}%")
+    col2.metric("Precision", f"{precision * 100:.2f}%")
+    col3.metric("Recall", f"{recall * 100:.2f}%")
+    col4.metric("F1 Score", f"{f1 * 100:.2f}%")
 
-    if label_encoder is not None:
-        preds = label_encoder.inverse_transform(preds)
+    st.subheader("Classification Report")
 
-    df["Prediction"] = preds
-
-    st.subheader("Prediction Results")
-    st.dataframe(df)
-
-    # Prediction Distribution
-    st.subheader("Attack Distribution")
-    st.bar_chart(df["Prediction"].value_counts())
-
-    # Model Evaluation
-    if "Attack_Label" in df.columns:
-
-        st.subheader("Model Performance Dashboard")
-
-        valid = df["Attack_Label"].notna()
-
-        y_true = df.loc[valid, "Attack_Label"]
-        y_pred = df.loc[valid, "Prediction"]
-
-        accuracy = accuracy_score(y_true, y_pred)
-        precision = precision_score(
-            y_true, y_pred,
-            average="weighted",
-            zero_division=0
-        )
-        recall = recall_score(
-            y_true, y_pred,
-            average="weighted",
-            zero_division=0
-        )
-        f1 = f1_score(
-            y_true, y_pred,
-            average="weighted",
-            zero_division=0
-        )
-
-        # Display Metrics
-        col1, col2, col3, col4 = st.columns(4)
-
-        col1.metric("Accuracy", f"{accuracy * 100:.2f}%")
-        col2.metric("Precision", f"{precision * 100:.2f}%")
-        col3.metric("Recall", f"{recall * 100:.2f}%")
-        col4.metric("F1 Score", f"{f1 * 100:.2f}%")
-
-        # Classification Report
-        st.subheader("Classification Report")
-
-        report = classification_report(
-            y_true,
-            y_pred,
-            output_dict=True,
-            zero_division=0
-        )
-
-        st.dataframe(pd.DataFrame(report).transpose())
-
-        # Confusion Matrix
-        st.subheader("Confusion Matrix")
-
-        labels = sorted(
-            set(y_true.unique()) | set(y_pred)
-        )
-
-        cm = confusion_matrix(
-            y_true,
-            y_pred,
-            labels=labels
-        )
-
-        cm_df = pd.DataFrame(
-            cm,
-            index=labels,
-            columns=labels
-        )
-
-        st.dataframe(cm_df)
-
-        st.bar_chart(cm_df)
-
-    else:
-        st.warning(
-            "Attack_Label column not found. "
-            "Predictions are available, but evaluation metrics "
-            "cannot be calculated without actual labels."
-        )
-
-    # Download Results
-    st.download_button(
-        "Download Results",
-        df.to_csv(index=False).encode("utf-8"),
-        file_name="predictions.csv",
-        mime="text/csv"
+    report = classification_report(
+        y_true,
+        y_pred,
+        output_dict=True,
+        zero_division=0
     )
+
+    st.dataframe(pd.DataFrame(report).transpose())
+
+    st.subheader("Confusion Matrix")
+
+    labels = sorted(
+        set(y_true.unique()) | set(y_pred)
+    )
+
+    cm = confusion_matrix(
+        y_true,
+        y_pred,
+        labels=labels
+    )
+
+    cm_df = pd.DataFrame(
+        cm,
+        index=labels,
+        columns=labels
+    )
+
+    st.dataframe(cm_df)
+    st.bar_chart(cm_df)
+
+else:
+    st.warning("Attack_Label column not found. Evaluation metrics cannot be calculated.")
+
+# Download Results
+st.download_button(
+    "Download Results",
+    df.to_csv(index=False).encode("utf-8"),
+    file_name="predictions.csv",
+    mime="text/csv"
+)
