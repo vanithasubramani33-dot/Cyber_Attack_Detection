@@ -80,9 +80,7 @@ Run the Streamlit application:
 streamlit run Notebooks/app.py
 ```
 
-Open the application in your browser at:
 
-http://localhost:8501
 
 ## 9. How It Works
 
